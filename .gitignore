@@ -1,0 +1,50 @@
+# Real case inputs, generated evidence indexes, and deliverables
+/example/
+/reference-materials/
+/workcases/
+/输入/
+/输出/
+/参考样例/
+/验证记录/
+/00_开始这里.html
+/桌面使用说明.md
+/DESKTOP_DELIVERY_MANIFEST.json
+*.zip
+
+# Runtime-local installation metadata
+/distribution/gov-pipeline/pipeline-root.txt
+# Machine-bound bundle patch: regenerate with scripts/install.ps1
+/distribution/gov-pipeline/cordis.patch.yml
+/.runtime-inspect/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
+.~*
+._*
+
+# Temporary and generated test homes
+.tmp-*/
+*.log
+
+# Credentials and environment
+.env
+.env.*
+!.env.example
+
+# Historical case answers and personal material
+/pipeline/fixtures/maintenance-office-*.json
+*.local.json
+*.pem
+*.key
+.venv/
+venv/
+node_modules/

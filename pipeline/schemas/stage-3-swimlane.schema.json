@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.dsh/pipeline/stage-3-swimlane.schema.json",
+  "title": "Stage 3 Swimlane Logic Models",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "stage_2_draft_sha256",
+    "models"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "stage_2_draft_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "stage_2_artifact_path": {
+      "type": "string"
+    },
+    "generation_mode": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "item_text",
+          "page_name",
+          "lanes",
+          "nodes",
+          "edges",
+          "system_notes",
+          "unresolved_questions",
+          "status"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "workflow_evidence": {
+            "type": "object",
+            "required": [
+              "version",
+              "item_id",
+              "run_sha256",
+              "assessment_sha256",
+              "source_locator",
+              "process_basis",
+              "process_narrative",
+              "nodes",
+              "edges",
+              "evidence_catalog",
+              "workflow_sha256"
+            ],
+            "properties": {
+              "nodes": {
+                "type": "array"
+              },
+              "edges": {
+                "type": "array"
+              },
+              "evidence_catalog": {
+                "type": "object"
+              },
+              "workflow_sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            }
+          },
+          "completeness": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          },
+          "model_issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "process_basis": {
+            "enum": [
+              "regulatory",
+              "observed",
+              "mixed",
+              "unknown"
+            ]
+          },
+          "scenario": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "digital_status": {
+            "type": "string"
+          },
+          "item_text": {
+            "type": "string"
+          },
+          "page_name": {
+            "type": "string"
+          },
+          "lanes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "lane_id",
+                "name"
+              ],
+              "properties": {
+                "lane_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "required": [
+                "node_id",
+                "lane_id",
+                "type",
+                "label",
+                "evidence_status"
+              ],
+              "properties": {
+                "node_id": {
+                  "type": "string"
+                },
+                "lane_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "start",
+                    "activity",
+                    "decision",
+                    "result",
+                    "end",
+                    "placeholder"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "evidence_status": {
+                  "enum": [
+                    "direct",
+                    "inferred",
+                    "human",
+                    "unresolved"
+                  ]
+                },
+                "details": {
+                  "type": "object"
+                },
+                "structural": {
+                  "type": "boolean"
+                },
+                "source_node_id": {
+                  "type": "string"
+                },
+                "scope_entry": {
+                  "type": "string"
+                },
+                "scope_caption": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "required": [
+                "edge_id",
+                "source",
+                "target",
+                "label"
+              ],
+              "properties": {
+                "edge_id": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "object"
+                },
+                "structural": {
+                  "type": "boolean"
+                },
+                "source_edge_index": {
+                  "type": "integer"
+                },
+                "evidence_status": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "system_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unresolved_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "reviewed",
+              "approved",
+              "rejected"
+            ]
+          },
+          "flow_id": {
+            "type": "string"
+          },
+          "flow_title": {
+            "type": "string"
+          },
+          "page_title": {
+            "type": "string"
+          },
+          "parent_workflow_evidence": {
+            "type": "object"
+          },
+          "entry_scopes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

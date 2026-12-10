@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.dsh/pipeline/stage-2-evidence.schema.json",
+  "title": "Stage 2 Evidence and Workflow Assessments",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "stage_1_artifact_sha256", "document_catalog", "assessments"],
+  "properties": {
+    "round_context": {"type": "object", "description": "补证合并时的两轮处理记录；不代表当前人工审批状态"},
+    "schema_version": {"const": "0.1.0"},
+    "case_id": {"type": "string", "minLength": 1},
+    "stage_1_artifact_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+    "document_catalog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document_id", "path", "sha256", "media_type", "scope_note"],
+        "properties": {
+          "document_id": {"type": "string"},
+          "path": {"type": "string"},
+          "sha256": {"type": "string"},
+          "media_type": {"type": "string"},
+          "scope_note": {"type": "string"}
+        }
+      }
+    },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_id", "digital_status", "process_narrative", "unresolved_questions", "systems", "evidence_refs", "inference_notes", "human_additions", "status"],
+        "properties": {
+          "item_id": {"type": "string"},
+          "digital_status": {"enum": ["有", "部分", "无", "待确认", "不纳入本次梳理范畴"]},
+          "workflow_evidence": {"type": "object", "required": ["version", "item_id", "run_sha256", "assessment_sha256", "source_locator", "process_basis", "process_narrative", "nodes", "edges", "evidence_catalog", "workflow_sha256"], "properties": {"nodes": {"type": "array"}, "edges": {"type": "array"}, "evidence_catalog": {"type": "object"}, "workflow_sha256": {"type": "string", "minLength": 64, "maxLength": 64}}},
+          "process_narrative": {"type": "string"},
+          "unresolved_questions": {"type": "array", "items": {"type": "string"}},
+          "systems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "number", "support_strength", "source_type"],
+              "properties": {
+                "name": {"type": "string"},
+                "number": {"type": ["string", "null"]},
+                "support_strength": {"enum": ["direct", "strong", "candidate"]},
+                "source_type": {"enum": ["document", "human"]},
+                "module": {"type": ["string", "null"]},
+                "module_source": {"enum": ["document", "human", "unconfirmed"]},
+                "module_evidence_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              }
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["evidence_id", "document_id", "locator", "quote", "supports", "strength"],
+              "properties": {
+                "evidence_id": {"type": "string"},
+                "document_id": {"type": "string"},
+                "document_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+                "locator": {"type": "string"},
+                "quote": {"type": "string"},
+                "supports": {"type": "array", "items": {"type": "string"}},
+                "strength": {"enum": ["direct", "inferred", "context-only"]}
+              }
+            }
+          },
+          "inference_notes": {"type": "array", "items": {"type": "string"}},
+          "human_additions": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["draft", "reviewed", "approved", "rejected"]}
+        }
+      }
+    }
+  }
+}
