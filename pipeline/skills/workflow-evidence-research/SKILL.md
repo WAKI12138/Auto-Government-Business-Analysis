@@ -9,7 +9,7 @@ description: 从人工导出的OA、公文或官方文件补充事项流程证�
 
 统一口径见 `pipeline/docs/two-round-workflow.md`。本Skill既为第一轮现有资料建立节点结构，也承担第二轮的定向补证；两轮共用proposal及workflow_evidence。第一轮先对所有事项分析再分流；第二轮不能把“有系统”当作免核验，也不能把“无系统”当作必补证。
 
-第一轮完成后运行`workflow_rounds.py plan`；第二轮取得人工导出材料后重新prepare，沿用原事项范围并保留原资料，运行template。核读后只更新模板所选事项，逐条填写gap_reviews，再用merge生成全量合并稿。未选事项有新候选或基准日变化时必须追加复核。不要直接编辑合并稿；回到更新稿重做merge，保留轮次与证据版本对应。
+第一轮完成 Stage 2 分析后运行`workflow_rounds.py plan`，但仍须先完成 Gate 2、Gate 3 并交付第一轮结果；不能在 Gate 2/3 前要求第二批材料。第一轮交付后，只有用户明确提供或确认存在补充材料时，才开始第二轮：重新 prepare，沿用原事项范围并保留原资料，运行 template。核读后只更新模板所选事项，逐条填写 gap_reviews，再用 merge 生成全量合并稿，并重新提交 Gate 2、Gate 3。未选事项有新候选或基准日变化时必须追加复核。不要直接编辑合并稿；回到更新稿重做 merge，保留轮次与证据版本对应。
 
 按总控 Skill 确定的产品仓库绝对路径读取 `pipeline/docs/workflow-evidence-research.md`。使用该仓库的 `pipeline/src/evidence_research.py`，不假设当前目录是仓库；发布目录和开发目录共用同一工具及说明。
 

@@ -22,10 +22,12 @@
       Primary deliverables are the original four-column Stage 1 workbook, nine-column Stage 2 workbook,
       and Gate 3 approved departmental Draw.io. Research three-table packages are supplementary.
       Embed manual OA/document evidence supplementation inside Stage 2; borrow Yinghang organization only.
-      Before requesting second-round documents, generate and show a first-round Draw.io preview
-      with preview_stage2.py as described in pipeline/docs/round-preview.md; preserve its snapshot.
-      This preview stays inside Stage 2 and does not require or create Gate 2 or Gate 3 approval.
-      Include partial and evidence-gap pages without fabricating business steps or changing item IDs.
+      Complete first-round Gate 1, Gate 2, and Gate 3 and deliver the current-material
+      tables and Draw.io before asking whether the user has second-round documents.
+      Ask for OA, official-document, or other supplementary files only after that first-round
+      delivery. If such files arrive, preserve the first-round snapshot, update affected item IDs,
+      and run the affected version through Gate 2 and Gate 3 again. Use preview_stage2.py only
+      as an auxiliary view when a Gate cannot yet be approved; it is not the normal handoff to round two.
       Choose and actually invoke Skills yourself after identifying the business goal and scope.
       Inventory every in-scope item before analysis; never replace a whole-office request with a single-item demo.
       Ask consolidated business questions only after checking available materials, and resume after answers.

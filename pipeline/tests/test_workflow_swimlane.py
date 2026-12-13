@@ -210,6 +210,20 @@ class SwimlaneIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'缺证'):
             review_stage3.decide(args)
 
+    def test_first_round_partial_gate3_is_versioned_and_renderable(self):
+        self.stage2(partial=True)
+        draft=self.build()
+        args=Namespace(case_dir=str(self.case),draft=draft.relative_to(self.case).as_posix(),decision='approved',reviewer='test',comments='第一轮当前材料版本审核',confirmation_text='批准第一轮 Gate 3，当前材料版本',round_name='first')
+        with contextlib.redirect_stdout(io.StringIO()):
+            review_stage3.decide(args)
+            review_stage3.freeze(Namespace(case_dir=str(self.case)))
+            with patch.object(sys,'argv',['render_drawio.py',str(self.case)]):
+                render_drawio.main()
+        manifest=research.read_json(self.case/'case.json')
+        self.assertEqual('first-round',manifest['stage_3_approval_scope'])
+        output=self.case/'deliverables/业务泳道图-第一轮.drawio'
+        self.assertTrue(output.exists())
+
     def test_stage2_merge_preserves_digital_data_and_embeds_graph(self):
         base=self.stage2(approve=False)
         before=base.read_bytes()

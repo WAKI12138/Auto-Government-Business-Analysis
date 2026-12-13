@@ -545,7 +545,7 @@ def review(args):
     if args.command == "validate":
         return {"valid": True, "note": "通过结构和引文校验；业务含义仍需人工核验"}
     if args.command == "export-stage2":
-        return export_stage2(bundle, proposal, getattr(args, 'base_stage2', None))
+        return export_stage2(bundle, proposal, getattr(args, 'base_stage2', None), getattr(args, 'round', 'first'))
     payload = bundle["payload"]
     items = {i["item_id"]: i for i in payload["items"]}
     docs = {d["document_id"]: d for d in payload["documents"]}
@@ -626,7 +626,7 @@ def review(args):
     return {"review_dir": str(output), "items": len(proposal["assessments"]), "requests": len(records), "status": "awaiting-business-review"}
 
 
-def export_stage2(bundle, proposal, base_stage2=None):
+def export_stage2(bundle, proposal, base_stage2=None, round_name='first'):
     """Bridge to existing Gate 2 draft review, never mutate case state/approval."""
     from workflow_evidence import pack_workflow
     errors = validate_proposal(bundle, proposal)
@@ -649,7 +649,9 @@ def export_stage2(bundle, proposal, base_stage2=None):
         raise ValueError("案件批准来源发生变化")
     manifest = read_json(case / "case.json")
     if manifest.get("stage") != "stage-2":
-        raise ValueError("仅向正在 Stage 2 的案件导出候选，不修改已批准阶段")
+        if not (round_name == 'second' and manifest.get('stage') == 'gate-3'
+                and manifest.get('stage_3_approval_scope') == 'first-round'):
+            raise ValueError("仅向 Stage 2 案件或已完成第一轮 Gate 3 的案件导出补证候选")
     docs = {d["document_id"]: d for d in payload["documents"]}
     items = {i["item_id"]: i for i in payload["items"]}
     assessments = []
@@ -747,6 +749,7 @@ def main():
         p.add_argument("--proposal", required=True)
         if name == 'export-stage2':
             p.add_argument('--base-stage2', help='Existing Stage 2 candidate relative to case; preserve its digital/system conclusions in a new draft')
+            p.add_argument('--round', choices=['first', 'second'], default='first', help='第一轮或第一轮交付后的补证轮次')
     args = parser.parse_args()
     try:
         if args.command == "prepare" and not 1 <= args.top <= 50:

@@ -48,4 +48,4 @@ description: 基于 Gate 1 冻结事项和经过人工筛选的证据，生成�
 
 ## 人工 Gate 2
 
-分析草稿写入 `stage-2/drafts/`，同时生成审核稿。第一轮分析结束先调用 swimlane-generation，按 `pipeline/docs/round-preview.md` 生成和展示阶段泳道草图，保存快照后再进入第二轮补证。Agent 不得批准 Gate 2、覆盖已批准版本或提前进入正式 Stage 3；阶段预览不属于正式批准。
+分析草稿写入 `stage-2/drafts/`，同时生成审核稿。第一轮分析结束先提交 Gate 2；Gate 2 批准后调用 swimlane-generation 生成 Stage 3 逻辑稿并提交 Gate 3，交付第一轮 Draw.io 后再询问第二轮补证。`pipeline/docs/round-preview.md` 仅在 Gate 无法通过或用户明确要求提前查看时使用。Agent 不得批准 Gate 2、覆盖已批准版本或跳过正式 Stage 3；辅助预览不属于正式批准。
