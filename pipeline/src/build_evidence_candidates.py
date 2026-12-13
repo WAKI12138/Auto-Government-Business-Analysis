@@ -13,12 +13,21 @@ STOP = {"国省干线公路", "公路", "事务性工作", "承担", "参与", "
 DOMAIN_TERMS = [
     "风险隐患排查整治", "技术状况监测", "交通流量调查", "信用体系建设", "养护作业安全生产",
     "路网运行监测", "养护市场管理", "养护工程项目", "绩效考核", "应急体系建设", "应急保通",
-    "资质审批", "发展纲要", "规章制度", "统计", "备案", "计划", "造价", "养护管理",
+    "资质审批", "资质申报", "资质许可", "建设市场准入", "公路工程建设市场准入",
+    "从业单位信息登记", "招投标监督", "招标投标监督", "招标文件备案", "招标结果备案",
+    "招标投标情况书面报告", "受理投诉", "违法行为查处", "专家评审", "公示公告", "证书发放",
+    "发展纲要", "规章制度", "统计", "备案", "计划", "造价", "养护管理",
 ]
 
 
 def terms(text: str) -> list[str]:
     found = [term for term in DOMAIN_TERMS if term in text]
+    # Strip duty verbs and retain meaningful subphrases from long duty text.
+    # The previous length gate discarded items such as
+    # “负责权限内公路工程建设市场准入” in their entirety.
+    normalized = re.sub(r"^(负责|承担|参与|指导|督促|协助|承办)[^，、；。]{0,8}", "", text.strip())
+    for phrase in re.findall(r"[一-鿿]{2,12}(?:准入|备案|监督|评审|登记|许可|发放|查处|投诉)", normalized):
+        found.append(phrase)
     # Add meaningful 2-6 character segments split on punctuation and function words.
     for segment in re.split(r"[，、；。及和与/（）\s]+", text):
         segment = re.sub(r"^(贯彻执行|参与拟订|督促落实|承担编制|承担指导|承担|参与|承办)", "", segment)

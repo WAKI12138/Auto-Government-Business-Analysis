@@ -24,6 +24,14 @@ from workflow_evidence import build_model, pack_workflow, model_evidence_errors
 
 
 class SwimlaneIntegrationTests(unittest.TestCase):
+    def test_approved_gate_requires_current_human_confirmation_phrase(self):
+        base = self.stage2(approve=False)
+        with self.assertRaisesRegex(ValueError, '明确的'):
+            review_stage2.decide(Namespace(case_dir=str(self.case),
+                                           draft=base.relative_to(self.case).as_posix(),
+                                           decision='approved', reviewer='synthetic-test-reviewer',
+                                           comments='Synthetic only', confirmation_text=None))
+
     def test_stage2_default_export_uses_current_department(self):
         import export_stage2_excel
         from openpyxl import load_workbook
@@ -102,7 +110,7 @@ class SwimlaneIntegrationTests(unittest.TestCase):
         path=path.with_name('offline-review.json')
         research.write_json(path,data)
         if approve:
-            args=Namespace(case_dir=str(self.case),draft=path.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic test only')
+            args=Namespace(case_dir=str(self.case),draft=path.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic test only',confirmation_text='批准 Gate 2，合成测试')
             with contextlib.redirect_stdout(io.StringIO()):
                 review_stage2.decide(args)
                 review_stage2.freeze(Namespace(case_dir=str(self.case)))
@@ -127,7 +135,7 @@ class SwimlaneIntegrationTests(unittest.TestCase):
         self.assertEqual(data['assessments'][0]['human_additions'],new['assessments'][0]['human_additions'])
         self.assertEqual(2,new['round_context']['round'])
         with contextlib.redirect_stdout(io.StringIO()):
-            review_stage2.decide(Namespace(case_dir=str(self.case),draft=candidate.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic test only'))
+            review_stage2.decide(Namespace(case_dir=str(self.case),draft=candidate.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic test only',confirmation_text='批准 Gate 2，合成测试'))
             review_stage2.freeze(Namespace(case_dir=str(self.case)))
         draft=self.build()
         self.assertEqual('部分',research.read_json(draft)['models'][0]['digital_status'])
@@ -138,7 +146,7 @@ class SwimlaneIntegrationTests(unittest.TestCase):
         data=research.read_json(base);data['assessments'][0].pop('workflow_evidence')
         research.write_json(base,data)
         with contextlib.redirect_stdout(io.StringIO()):
-            review_stage2.decide(Namespace(case_dir=str(self.case),draft=base.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic only'))
+            review_stage2.decide(Namespace(case_dir=str(self.case),draft=base.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic only',confirmation_text='批准 Gate 2，合成测试'))
             review_stage2.freeze(Namespace(case_dir=str(self.case)))
         with self.assertRaisesRegex(ValueError,'缺少统一流程结构'):
             self.build()
@@ -178,7 +186,7 @@ class SwimlaneIntegrationTests(unittest.TestCase):
         self.assertEqual('复查记录',next(n['label'] for n in model['nodes'] if n['type']=='result'))
         self.assertTrue(all(c['record_id']=='TEST-001' for c in model['workflow_evidence']['evidence_catalog'].values()))
         self.assertEqual([],validate_stage3.validate(self.case,draft)[0])
-        args=Namespace(case_dir=str(self.case),draft=draft.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic test only')
+        args=Namespace(case_dir=str(self.case),draft=draft.relative_to(self.case).as_posix(),decision='approved',reviewer='synthetic-test-reviewer',comments='Synthetic test only',confirmation_text='批准 Gate 3，合成测试')
         with contextlib.redirect_stdout(io.StringIO()):
             review_stage3.decide(args)
             review_stage3.freeze(Namespace(case_dir=str(self.case)))

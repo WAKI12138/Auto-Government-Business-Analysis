@@ -30,6 +30,16 @@ def pack_workflow(bundle, assessment):
              'evidence_catalog': refs}
     if assessment.get('scenario'):
         graph['scenario'] = assessment['scenario']
+    # Keep page completeness separate from whole-item coverage.  A scoped page
+    # may be complete within its stated scenario while the parent matter still
+    # has uncovered branches.  The Agent must explicitly confirm that the
+    # scenario itself is complete before formal Gate 3 approval.
+    graph['coverage'] = {
+        'item_coverage': 'partial' if assessment.get('scenario') else 'complete',
+        'scenario_complete': bool(assessment.get('scenario_complete', not assessment.get('scenario'))),
+        'covered_sections': copy.deepcopy(assessment.get('covered_sections', [])),
+        'omitted_sections': copy.deepcopy(assessment.get('omitted_sections', [])),
+    }
     for key in ('flows','entry_scopes'):
         if key in assessment:graph[key]=copy.deepcopy(assessment[key])
     return {**graph, 'workflow_sha256': object_hash(graph)}
@@ -46,6 +56,18 @@ def workflow_errors(graph, item_id, narrative):
         errors.append('流程证据结构哈希不匹配，请重新导出补证提案')
     if graph.get('item_id') != item_id or graph.get('process_narrative') != narrative:
         errors.append('流程证据结构与事项或流程正文不一致，请重新生成节点和连线')
+    coverage = graph.get('coverage')
+    if coverage is not None:
+        if not isinstance(coverage, dict):
+            errors.append('流程覆盖说明必须为对象')
+        else:
+            if coverage.get('item_coverage') not in ('complete', 'partial', 'unknown'):
+                errors.append('事项覆盖状态必须为 complete/partial/unknown')
+            if not isinstance(coverage.get('scenario_complete'), bool):
+                errors.append('场景完整性必须明确为 true 或 false')
+            for key in ('covered_sections', 'omitted_sections'):
+                if not isinstance(coverage.get(key), list):
+                    errors.append(f'流程覆盖说明缺少列表：{key}')
     if not isinstance(graph.get('nodes'), list) or not isinstance(graph.get('edges'), list) or not isinstance(graph.get('evidence_catalog'), dict):
         return errors + ['流程证据结构缺少节点、连线或证据目录']
     ids = [n.get('node_id') for n in graph['nodes'] if isinstance(n, dict)]
@@ -245,6 +267,13 @@ def build_model(item, assessment, row):
         issues.append('主体权限、输入或成果仍有待确认字段')
     if any(n['evidence_kind'] == 'unresolved' for n in graph['nodes']) or any(e['evidence_kind'] == 'unresolved' for e in graph['edges']):
         issues.append('业务节点或交接尚缺证据')
+    coverage = graph.get('coverage', {})
+    if graph.get('scenario') and coverage.get('scenario_complete') is not True:
+        issues.append('场景范围虽已限定，但尚未确认该场景内部流程完整；不能标为完整页面')
+    if coverage.get('item_coverage') in ('partial', 'unknown'):
+        item_coverage_status = coverage.get('item_coverage')
+    else:
+        item_coverage_status = 'complete'
     if not lanes:
         lanes = [{'lane_id': 'L1', 'name': '责任主体待确认'}]
     # Begin/end merely mark the evidenced chain boundary. The result comes
@@ -277,6 +306,7 @@ def build_model(item, assessment, row):
             'system_notes': assessment.get('system_notes', []),
             'unresolved_questions': list(dict.fromkeys(assessment['unresolved_questions'] + issues)),
             'status': 'draft', 'completeness': 'partial' if issues else 'complete',
+            'item_coverage_status': item_coverage_status,
             'model_issues': issues, 'process_basis': graph['process_basis'],
             **({'scenario': graph['scenario']} if graph.get('scenario') else {}),
             **({'entry_scopes':copy.deepcopy(graph['entry_scopes'])} if graph.get('entry_scopes') else {}),
@@ -309,7 +339,7 @@ def model_evidence_errors(model):
                             'unresolved_questions': []}, 0)
     if model.get('scenario') != expected.get('scenario'):
         errors.append('泳道场景范围与补证映射不一致；请回补证提案更新后重建')
-    for key in ('lanes', 'nodes', 'edges', 'completeness', 'model_issues', 'process_basis','entry_scopes'):
+    for key in ('lanes', 'nodes', 'edges', 'completeness', 'model_issues', 'item_coverage_status', 'process_basis','entry_scopes'):
         if model.get(key) != expected.get(key):
             errors.append('泳道 ' + key + ' 与补证映射不一致；请回补证提案更新后重建')
     source_nodes = {n['node_id']: n for n in graph['nodes']}

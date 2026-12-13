@@ -33,7 +33,7 @@ description: 在 Stage 2 第一轮分析后生成供查看的泳道草图；补�
 
 ## 场景范围
 
-原事项包含多个办理阶段，而当前证据只支持其中一条主线时，在补证提案中填写可选 `scenario`（1至100字），明确适用权限、阶段及未覆盖分支。场景随 workflow_evidence 冻结，显示在图副标题和逐行工作记录；不得仅在图上扩大范围。结构 complete 仅指该场景可建模，不代表覆盖事项全部异常路径或已核验实际办理。
+原事项包含多个办理阶段，而当前证据只支持其中一条主线时，在补证提案中填写可选 `scenario`（1至100字），明确适用权限、阶段及未覆盖分支，并填写 `coverage.item_coverage`、`coverage.covered_sections`、`coverage.omitted_sections` 和 `coverage.scenario_complete`。场景随 workflow_evidence 冻结，显示在图副标题和逐行工作记录；不得仅在图上扩大范围。结构 complete 仅指该场景可建模，不代表覆盖事项全部异常路径或已核验实际办理；交付表必须同时显示事项整体覆盖状态。
 
 ## 节点与分支
 

@@ -46,7 +46,7 @@ python pipeline/src/evidence_research.py export-stage2 --run "D:/研究/runs/<�
 
 没有数字化底稿时省略 `--base-stage2`，新候选数字化标待确认。此字段与流程是否可画图是两件事。
 
-4. 使用现有 `render_stage2_review.py --draft <新候选相对路径>` 审核，报告会显示结构化节点与交接引用；人工明确批准后，才使用 `review_stage2.py decide/freeze`。既有 Stage 2 Excel 导出消费同一批准版本。
+4. 使用现有 `render_stage2_review.py --draft <新候选相对路径>` 审核，报告会显示结构化节点与交接引用；重新展示修订稿后，只有用户当前明确回复“批准 Gate 2”才能使用 `review_stage2.py decide --confirmation-text "用户原话"`/freeze。既有 Stage 2 Excel 导出消费同一批准版本。
 5. 生成 Stage 3：
 
 ```powershell
@@ -57,14 +57,14 @@ python pipeline/src/render_stage3_review.py "D:/案件/demo" --draft "stage-3/dr
 
 模型文件按内容生成版本名，必须使用命令返回路径，不默认选旧的 `swimlane-models-v1.json`。构造证据泳道不再用示例处室、不按“有数字化”过滤。
 
-6. 有需要可显式预览：`render_drawio.py <case> --draft <模型相对路径>`。默认文件名含“待核验”。人工核验完整模型并明确批准后，按现有 `review_stage3.py decide/freeze` 冻结，执行 `render_drawio.py <case>` 输出正式图形。批准版本及上游哈希不匹配会拒绝渲染。
+6. 有需要可显式预览：`render_drawio.py <case> --draft <模型相对路径>`。默认文件名含“待核验”。人工核验完整模型并明确回复“批准 Gate 3”后，按现有 `review_stage3.py decide --confirmation-text "用户原话"`/freeze 冻结，执行 `render_drawio.py <case>` 输出正式图形。批准版本及上游哈希不匹配会拒绝渲染。
 
 ## 结构与证据规则
 
 - 业务节点默认 activity；判断由 Agent 在补证提案节点中明确 `node_type: decision`，两条边明确 `branch_label: 是/否` 或 `通过/不通过`，同时提供真实条件和引文。退回边指向实际重办节点。并行网关暂不自动补全。
 - 同一主体不同“待核”注释合并为一个通用主体泳道，完整待核文本保留在节点详情；不把不同未知职责误画成多个已确定处室。
 - 未证明相互关系的节点保持独立。主体、输入、输出或分支不明时标 partial，不能通过 Gate 3 当作完整流程。
-- complete 仅指可建模结构完整，不等于业务已经被人工批准。开始/结束为范围标记，结果显示来自末节点已有输出，不创造“审批通过”等行为。
+- complete 仅指当前场景可建模结构完整，不等于事项全部覆盖，也不等于业务已经被人工批准。开始/结束为范围标记，结果显示来自末节点已有输出，不创造“审批通过”等行为。事项整体覆盖状态、已读章节和未覆盖章节必须随 `workflow_evidence.coverage` 交付。
 - 判断、回退及循环都必须有证据，且每个节点应能到达结果。暂未支持自动建模多入口、多结果或并行场景，先拆成清晰场景并补证。
 - 官方制度与内网实际办理仍分 regulatory/observed/mixed。系统只是节点备注，不是泳道。
 - 修改业务主体、动作、条件时回到补证提案，重新 export-stage2 并审核；不得仅修改模型绕过依据。Draw.io 人工排版是展示副本，不反向成为结构事实源。
