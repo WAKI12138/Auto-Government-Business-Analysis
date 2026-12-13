@@ -1,6 +1,6 @@
 {
   "name": "@local/gov-pipeline",
-  "version": "1.5.2-integration.4",
+  "version": "1.5.2-integration.5",
   "private": true,
   "description": "政务流程梳理：五技能协同、Gate审核、两轮文件证据分析、泳道图与成果归档",
   "files": [

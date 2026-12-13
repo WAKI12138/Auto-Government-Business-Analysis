@@ -37,8 +37,8 @@
 |---|---|
 | 职责文件、尚未形成事项 | 总控准备来源审核；批准后调用 responsibility-decomposition |
 | 已有事项表、无正式批准链 | 总控准备 Gate 0 来源与范围审核；底表只作候选对照 |
-| 第一轮 Stage 2 分析完成 | 调用 swimlane-generation 和 preview_stage2.py，保存并展示草图/逐行记录/缺口，登记后等待补充材料 |
-| Gate 1 已批准、需补充流程 | 调用 workflow-evidence-research，使用 prepare --case，补证后回 Gate 2 |
+| 第一轮 Stage 2 分析完成 | 提交 Gate 2；批准后调用 swimlane-generation，提交 Gate 3，交付第一轮结果后再询问补充材料 |
+| Gate 1 已批准、当前 Gate 审核提出流程异议 | 先记录 request_changes，更新当前版本并回 Gate 2；第一轮 Gate 3 交付后才把用户明确提供的补充材料登记为第二轮 |
 | 用户明确只做独立预研 | 才使用 prepare --workbook，成果标记待核验并保留模式 |
 | 需判断系统支撑 | 调用 digital-support-analysis；系统有功能不等于本处室实际使用 |
 | 收到补充材料或业务回答 | 先记录，再仅更新受影响事项；新增材料进入第二轮快照及合并 |
