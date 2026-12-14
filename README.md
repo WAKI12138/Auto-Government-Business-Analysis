@@ -91,6 +91,8 @@ python scripts/prepare_bundle.py --check
 
 在当前客户端的插件管理中安装本工程`distribution/gov-pipeline`的完整路径，Bundle名称为`@local/gov-pipeline`。已有同名插件时更新来源，确认没有继续链接旧工程。
 
+注意：从 GitHub 克隆后，必须先在仓库根目录运行 `python scripts/prepare_bundle.py` 和 `python scripts/prepare_bundle.py --check`。这会按当前电脑生成 `distribution/gov-pipeline/cordis.patch.yml` 与 `pipeline-root.txt`；缺少这两个文件时，pnpm 可能显示安装完成，但 Harness 最后的“已安装包校验”会失败并自动回滚。
+
 按客户端提示刷新或重启后，新建对话，选择 **“政务流程梳理”**，工作目录选择独立业务工作区。让Agent报告实际工程路径、检查目录可写并实际加载五个Skill；磁盘上有文件不等于当前会话已加载。移动工程后需要重新准备配置并更新插件来源。
 
 ## 第一次使用

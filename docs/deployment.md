@@ -19,6 +19,8 @@
 
 准备脚本生成机器相关的 `distribution/gov-pipeline/cordis.patch.yml` 和 `pipeline-root.txt`，不会复制到旧预设目录，也不会直接修改运行中的 profile。
 
+这一步是安装前置条件。两个文件按本机绝对路径生成，GitHub 克隆副本默认没有它们；如果直接执行 `pnpm add` 或在客户端直接安装，依赖可能显示成功，但 Harness 会在最后校验阶段拒绝 `@local/gov-pipeline` 并回滚。目录移动后也必须重新运行准备脚本。
+
 然后在**当前客户端 → 插件管理 → 安装 bundle** 中输入 `distribution/gov-pipeline` 的完整绝对路径。例如（替换成自己的实际工程路径）：
 
 ```text
