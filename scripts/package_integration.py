@@ -34,7 +34,7 @@ def build(repo, output):
         if not raw:
             continue
         relative=Path(raw)
-        if raw not in top and (relative.parts[0] not in dirs or relative.suffix not in {'.md','.py','.ps1','.json','.yml','.yaml','.txt','.html'}):
+        if raw not in top and (relative.parts[0] not in dirs or relative.suffix not in {'.md','.py','.ps1','.cjs','.json','.yml','.yaml','.txt','.html'}):
             continue
         if '__pycache__' in relative.parts or raw.endswith('.local.json') or relative.name in {'cordis.patch.yml','pipeline-root.txt'}:
             continue
@@ -47,7 +47,7 @@ def build(repo, output):
             raise ValueError('发布源缺少：'+required)
     version=json.loads((repo/'distribution/gov-pipeline/package.json').read_text(encoding='utf-8'))['version']
     manifest={'base_commit':git('rev-parse','HEAD').decode().strip(),'version':version,'files':files,
-              'note':'本地修改快照；未上传GitHub。无Git历史、真实业务材料、依赖环境或模型配置。'}
+              'note':'源码交付快照；来源以base_commit与逐文件哈希为准。无Git历史、真实业务材料、依赖环境或模型配置。'}
     digest=hashlib.sha256(json.dumps(manifest,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:12]
     name='Auto-Government-Business-Analysis_整合版_'+digest
     destination=output/name

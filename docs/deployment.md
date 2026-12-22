@@ -4,7 +4,7 @@
 
 ## 当前格式
 
-已按 DeepSeek Harness **0.2.0-rc.2** 核对。旧 `.agent-presets/gov-pipeline/` 目录不再是当前客户端的注册入口。项目以 `@local/gov-pipeline` 本地 bundle 安装，通过 `dsh.bundle.patch` 插入 `@deepseek-ai/dsh-agent-preset` 声明，预设 ID 保持 `gov-pipeline`，显示名称保持“政务流程梳理”。不覆盖内置预设或全局权限策略。
+当前预设面向 DeepSeek Harness **0.3.0-rc.4**；离线检查方法及验证边界见 [兼容说明](harness-0.3.0-rc.4.md)。旧 `.agent-presets/gov-pipeline/` 目录不再是当前客户端的注册入口。项目以 `@local/gov-pipeline` 本地 bundle 安装，通过 `dsh.bundle.patch` 插入 `@deepseek-ai/dsh-agent-preset` 声明，预设 ID 保持 `gov-pipeline`，显示名称保持“政务流程梳理”。不覆盖内置预设或全局权限策略。
 
 工作流实现使用当前 `@deepseek-ai/dsh-workflow-ptc`，不再使用已经移除的 `@deepseek-ai/dsh-workflow-worker-thread`。其余插件已对照当前 standard 预设核对。
 

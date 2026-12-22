@@ -1,5 +1,13 @@
 # 发布说明
 
+## Harness 0.3 系列兼容修订（0.3.0-rc.4）
+
+- Agent版本保留1.5.2-integration.2，本次修订以配置文件和校验记录区分。
+- 移除新版不再导出的独立list-agents入口；列表工具由子代理控制插件统一提供。
+- 将modelSelectionSettings迁移为modelSelection和modelDiscovery，移除旧backgroundMode字段。
+- 将Harness版本声明限定为0.3.0-rc.4；新增基于已安装Harness模块的离线配置检查脚本。
+- 业务五技能、Gate规则、两轮顺序和输出格式不变。新会话的实际加载与业务验证另行记录。
+
 ## 1.5.2-integration.2
 
 发布日期：2026-12-13。
